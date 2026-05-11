@@ -1,0 +1,117 @@
+import numpy as np
+
+#задание 2
+#матрица смежности
+mat_smezh = np.array([
+    [0, 1, 1, 0, 0],
+    [0, 0, 1, 1, 0],
+    [0, 0, 0, 0, 0],
+    [1, 0, 1, 0, 0],
+    [1, 0, 1, 1, 0]
+])
+
+#матрица инцидентности
+mat_inc = np.array([
+    [ 1,  1,  0,  0, -1,  0, -1,  0,  0],
+    [-1,  0,  1,  1,  0,  0,  0,  0,  0],
+    [ 0, -1, -1,  0,  0, -1,  0, -1,  0],
+    [ 0,  0,  0, -1,  1,  1,  0,  0, -1],
+    [ 0,  0,  0,  0,  0,  0,  1,  1,  1]
+])
+
+#список смежности
+spisok = {
+    0: [1, 2],
+    1: [2, 3],
+    2: [],
+    3: [0, 2],
+    4: [0, 2, 3]
+}
+
+#задание 3
+
+def get_dugi(g, g_type, v):
+    res = []
+    
+    if g_type == "смежность":
+        for j in range(len(g)):
+            if g[v][j] == 1:
+                res.append((v, j))
+                
+    elif g_type == "инцидентность":
+        for e in range(len(g[0])):
+            if g[v][e] == 1:
+                for i in range(len(g)):
+                    if g[i][e] == -1:
+                        res.append((v, i))
+                        break
+                        
+    elif g_type == "список":
+        for node in g[v]:
+            res.append((v, node))
+            
+    return res
+
+#задание 4
+
+def perevod(g, t1, t2):
+    if t1 == t2:
+        return g
+
+    dugi = []
+    n = 0
+
+    if t1 == "смежность":
+        n = len(g)
+        for i in range(n):
+            for j in range(n):
+                if g[i][j] == 1:
+                    dugi.append((i, j))
+
+    elif t1 == "инцидентность":
+        n = len(g)
+        m = len(g[0]) if n > 0 else 0
+        for e in range(m):
+            start, end = -1, -1
+            for i in range(n):
+                if g[i][e] == 1: 
+                    start = i
+                elif g[i][e] == -1: 
+                    end = i
+            if start != -1 and end != -1:
+                dugi.append((start, end))
+
+    elif t1 == "список":
+        n = len(g)
+        for u, neighbors in g.items():
+            for v in neighbors:
+                dugi.append((u, v))
+
+    if t2 == "смежность":
+        new_g = np.zeros((n, n), dtype=int)
+        for u, v in dugi:
+            new_g[u][v] = 1
+        return new_g
+
+    elif t2 == "инцидентность":
+        new_g = np.zeros((n, len(dugi)), dtype=int)
+        for e, (u, v) in enumerate(dugi):
+            new_g[u][e] = 1
+            new_g[v][e] = -1
+        return new_g
+
+    elif t2 == "список":
+        new_g = {i: [] for i in range(n)}
+        for u, v in dugi:
+            new_g[u].append(v)
+        return new_g
+
+print("проверка задания 3")
+print("смежность:", get_dugi(mat_smezh, "смежность", 4))
+print("инцидентность:", get_dugi(mat_inc, "инцидентность", 4))
+print("список:", get_dugi(spisok, "список", 4))
+
+print("\nпроверка задания 4")
+new_spisok = perevod(mat_smezh, "смежность", "список")
+print("результат перевода:")
+print(new_spisok)
